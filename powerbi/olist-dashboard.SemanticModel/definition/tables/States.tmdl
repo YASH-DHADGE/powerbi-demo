@@ -1,0 +1,33 @@
+table States
+	lineageTag: 31ed963e-5f21-4b92-8438-09aa14be4cd6
+
+	column geolocation_state
+		dataType: string
+		lineageTag: 9b43f912-f8de-478d-b05f-b40ded333cf3
+		summarizeBy: none
+		sourceColumn: geolocation_state
+
+	column 'Avg Lat'
+		dataType: double
+		lineageTag: 3b535d34-8226-4ead-ae4d-eda231b51d15
+		summarizeBy: none
+		sourceColumn: Avg Lat
+
+	column 'Avg Lng'
+		dataType: double
+		lineageTag: 9cd7447d-72dd-4cf5-a27d-50ccaa5578a8
+		summarizeBy: none
+		sourceColumn: Avg Lng
+
+	partition States = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_geolocation_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"geolocation_lat", "geolocation_lng", "geolocation_state"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"geolocation_lat", type number}, {"geolocation_lng", type number}}, "en-US"),
+				    Grouped = Table.Group(Typed, {"geolocation_state"}, {{"Avg Lat", each List.Average([geolocation_lat]), type number}, {"Avg Lng", each List.Average([geolocation_lng]), type number}})
+				in
+				    Grouped
+

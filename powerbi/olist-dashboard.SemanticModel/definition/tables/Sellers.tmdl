@@ -1,0 +1,32 @@
+table Sellers
+	lineageTag: bc8cec96-c30d-4eeb-8fe6-b4ee1ac81a20
+
+	column seller_id
+		dataType: string
+		lineageTag: 283f47da-00c7-4f81-a2ae-778f4b96357d
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_city
+		dataType: string
+		lineageTag: edd85c7a-f361-45f2-9fea-5e2928a1f6cc
+		summarizeBy: none
+		sourceColumn: seller_city
+
+	column seller_state
+		dataType: string
+		lineageTag: 7d802d26-9519-477b-8fd6-363d0a29e456
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_sellers_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"seller_id", "seller_city", "seller_state"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"seller_city", type text}}, "en-US")
+				in
+				    Typed
+

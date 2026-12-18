@@ -1,0 +1,32 @@
+table Reviews
+	lineageTag: f6fb69c8-e1db-4ff7-a726-829e4d2b396f
+
+	column review_id
+		dataType: string
+		lineageTag: a47a1852-fa56-48a9-8adf-118de30d9da9
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column order_id
+		dataType: string
+		lineageTag: 42656a5e-c6b0-4ce2-bf6b-066a861e44e1
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column review_score
+		dataType: int64
+		lineageTag: a646b113-fee6-4f5e-a49a-8b230a241ef6
+		summarizeBy: average
+		sourceColumn: review_score
+
+	partition Reviews = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_order_reviews_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"review_id", "order_id", "review_score"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"review_score", Int64.Type}}, "en-US")
+				in
+				    Typed
+

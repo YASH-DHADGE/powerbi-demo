@@ -1,0 +1,52 @@
+table Date
+	lineageTag: 659d0ae3-a70a-4a42-8e2d-458b3d83d5fe
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 90f89226-b85a-41aa-b4af-46b5b902ade3
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		lineageTag: 682220ca-87e1-4196-8b20-173b29a0c2b1
+		summarizeBy: none
+		sourceColumn: Year
+
+	column MonthNo
+		dataType: int64
+		lineageTag: 0538c31a-5db5-41ef-9d30-8d73f21ec893
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+	column Month
+		dataType: string
+		lineageTag: 1cc4e8a8-7705-4377-8363-b9bdfb7023a6
+		summarizeBy: none
+		sourceColumn: Month
+
+	column YearMonth
+		dataType: string
+		lineageTag: 55b8ab0c-04cb-411c-8288-bc8d4d6df54d
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Dates = List.Dates(#date(2016, 9, 1), Duration.Days(#date(2018, 10, 31) - #date(2016, 9, 1)) + 1, #duration(1, 0, 0, 0)),
+				    T = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    Typed = Table.TransformColumnTypes(T, {{"Date", type date}}),
+				    Y = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    M = Table.AddColumn(Y, "MonthNo", each Date.Month([Date]), Int64.Type),
+				    N = Table.AddColumn(M, "Month", each Date.ToText([Date], "MMM"), type text),
+				    YM = Table.AddColumn(N, "YearMonth", each Date.ToText([Date], "yyyy-MM"), type text)
+				in
+				    YM
+

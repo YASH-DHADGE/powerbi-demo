@@ -1,0 +1,31 @@
+table Products
+	lineageTag: 7d5439bf-afba-48fc-a6e7-9a81715a43c3
+
+	column product_id
+		dataType: string
+		lineageTag: dc35a237-a0c2-4be6-8348-3cfc40b7d766
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category_en
+		dataType: string
+		lineageTag: 0da91b33-43c6-42f0-b1bc-7d4bf89eeb78
+		summarizeBy: none
+		sourceColumn: category_en
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_products_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"product_id", "product_category_name"}),
+				    NamesSrc = Csv.Document(File.Contents(DataFolder & "\product_category_name_translation.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Names = Table.PromoteHeaders(NamesSrc, [PromoteAllScalars=true]),
+				    Joined = Table.NestedJoin(Selected, {"product_category_name"}, Names, {"product_category_name"}, "n", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "n", {"product_category_name_english"}, {"category_en0"}),
+				    Filled = Table.AddColumn(Expanded, "category_en", each if [category_en0] <> null then [category_en0] else if [product_category_name] <> null then [product_category_name] else "unknown", type text),
+				    Final = Table.SelectColumns(Filled, {"product_id", "category_en"})
+				in
+				    Final
+

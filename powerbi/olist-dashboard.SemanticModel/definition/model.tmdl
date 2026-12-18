@@ -1,0 +1,32 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Orders","OrderItems","Payments","Reviews","Customers","Sellers","Products","States","Date","MetricSwitch","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Orders
+ref table OrderItems
+ref table Payments
+ref table Reviews
+ref table Customers
+ref table Sellers
+ref table Products
+ref table States
+ref table Date
+ref table MetricSwitch
+ref table DateTableTemplate_e7b7eaf8-295f-4fb4-90fc-cf68bce5a4dd
+ref table LocalDateTable_e4741644-a3bc-43e6-88d6-a3bb217180a5
+ref table LocalDateTable_00948299-3c2c-472f-ba03-22be0b7b9a7b
+ref table LocalDateTable_0295f1e8-0120-4968-929a-8c5b990a16ad
+ref table LocalDateTable_236f1bf7-2841-42b4-a45c-ba19ad1b75e0
+ref table LocalDateTable_7ae3bdf5-e9cb-44fc-9f5a-ecc480e57d8a
+

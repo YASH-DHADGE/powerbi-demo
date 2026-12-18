@@ -1,0 +1,38 @@
+table Customers
+	lineageTag: 01fe78bd-f3c8-433c-8bb4-5457a8e6c63d
+
+	column customer_id
+		dataType: string
+		lineageTag: 97c0dbd3-adf6-4b95-b521-9eea3126303f
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: caad4013-0e01-4403-b542-a6935fff57bf
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_city
+		dataType: string
+		lineageTag: 3f660029-52b5-4e9e-8e6d-43e1c97bf6a8
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		lineageTag: 7921fbf8-e93a-4b1e-be71-120f8ea1a1d2
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_customers_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"customer_id", "customer_unique_id", "customer_city", "customer_state"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_city", type text}, {"customer_state", type text}}, "en-US")
+				in
+				    Typed
+

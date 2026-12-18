@@ -1,0 +1,244 @@
+table Orders
+	lineageTag: b5e86e82-acd5-4182-bad8-e043255d7fff
+
+	measure 'Total Revenue' = SUM ( OrderItems[price] )
+		formatString: #,0.00
+		lineageTag: 5e36a56f-c8c2-462b-b92a-ce1e29464d1b
+
+	measure 'Total Freight' = SUM ( OrderItems[freight_value] )
+		formatString: #,0.00
+		lineageTag: f4e4d7ed-cfc8-4332-a988-35c474889d1e
+
+	measure 'Total Payments' = SUM ( Payments[payment_value] )
+		formatString: #,0.00
+		lineageTag: 67fff460-1e41-4411-9b94-4ab48af85c79
+
+	measure 'Total Orders' = DISTINCTCOUNT ( Orders[order_id] )
+		formatString: #,0
+		lineageTag: 804fe54f-1958-4954-a779-f5465059d574
+
+	measure 'Items Sold' = COUNTROWS ( OrderItems )
+		formatString: #,0
+		lineageTag: 4498915a-ba09-4796-9581-1c3b303acff9
+
+	measure 'Avg Order Value' = DIVIDE ( [Total Revenue], [Total Orders] )
+		formatString: #,0.00
+		lineageTag: 20ea13f5-e283-4015-87ba-77f8d7101a27
+
+	measure 'Avg Item Price' = AVERAGE ( OrderItems[price] )
+		formatString: #,0.00
+		lineageTag: ceb0be2a-382d-4277-9e4e-c917c2813a19
+
+	measure 'Freight %' = DIVIDE ( [Total Freight], [Total Revenue] )
+		formatString: 0.0%
+		lineageTag: ef415968-7d27-41b1-a691-aee7eaeb7ae6
+
+	measure Customers = DISTINCTCOUNT ( Customers[customer_unique_id] )
+		formatString: #,0
+		lineageTag: 388db96b-22d3-411f-a9a0-e74a57094ef1
+
+	measure 'Avg Delivery Days' =
+			AVERAGEX (
+			    FILTER ( Orders, NOT ISBLANK ( Orders[order_delivered_customer_date] ) ),
+			    INT ( Orders[order_delivered_customer_date] - Orders[order_purchase_timestamp] )
+			)
+		formatString: 0.00
+		lineageTag: 9a22ed95-c59b-4c41-8a95-f781058db776
+
+	measure 'On-time Delivery %' =
+			VAR Delivered = FILTER ( Orders, NOT ISBLANK ( Orders[order_delivered_customer_date] ) )
+			RETURN
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( Delivered, Orders[order_delivered_customer_date] <= Orders[order_estimated_delivery_date] ) ),
+			        COUNTROWS ( Delivered )
+			    )
+		formatString: 0.0%
+		lineageTag: 982b8b36-17d1-454f-a120-51a6899eff03
+
+	measure 'Avg Review Score' = AVERAGE ( Reviews[review_score] )
+		formatString: 0.00
+		lineageTag: eea90c98-66aa-4a8a-a901-e3d0ab9a4ef4
+
+	measure 'Revenue LY' = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0.00
+		lineageTag: 93f35d39-8aae-4799-b966-fff3a3706517
+
+	measure 'Revenue YoY %' =
+			IF (
+			    HASONEVALUE ( 'Date'[Year] ),
+			    DIVIDE ( [Total Revenue] - [Revenue LY], [Revenue LY] )
+			)
+		formatString: 0.0%
+		lineageTag: ca7bd3ba-a1a1-493b-af99-7c75777e401c
+
+	measure 'Revenue LM' = CALCULATE ( [Total Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) )
+		formatString: #,0.00
+		lineageTag: 313c2fce-12f4-433d-bee7-97bb725ee1db
+
+	measure 'Revenue MoM %' =
+			IF (
+			    HASONEVALUE ( 'Date'[YearMonth] ),
+			    DIVIDE ( [Total Revenue] - [Revenue LM], [Revenue LM] )
+			)
+		formatString: 0.0%
+		lineageTag: f9ed6f47-fbbc-4932-8c4c-a91788e83f2d
+
+	measure 'Revenue YTD' = TOTALYTD ( [Total Revenue], 'Date'[Date] )
+		formatString: #,0.00
+		lineageTag: b8dd9ebe-90ee-4d6c-9b2a-feb707fa60b1
+
+	measure 'Running Total Revenue' = CALCULATE ( [Total Revenue], FILTER ( ALL ( 'Date' ), 'Date'[Date] <= MAX ( 'Date'[Date] ) ) )
+		formatString: #,0.00
+		lineageTag: ad578931-deec-4e3b-99f0-e1faa9c01c9d
+
+	measure 'Repeat Customer %' =
+			VAR PerCustomer =
+			    ADDCOLUMNS (
+			        VALUES ( Customers[customer_unique_id] ),
+			        "@n", CALCULATE ( DISTINCTCOUNT ( Orders[order_id] ) )
+			    )
+			RETURN
+			    DIVIDE ( COUNTROWS ( FILTER ( PerCustomer, [@n] > 1 ) ), COUNTROWS ( PerCustomer ) )
+		formatString: 0.0%
+		lineageTag: b5ba55b2-28ab-4af1-96b4-afc11cf98c71
+
+	measure 'Category Rank' = RANKX ( ALL ( Products[category_en] ), [Total Revenue], , DESC, DENSE )
+		formatString: 0
+		lineageTag: 50ddbb37-dbab-4b8f-a1df-09b11d479b91
+
+	measure 'Revenue Top 10 Category' = IF ( [Category Rank] <= 10, [Total Revenue] )
+		formatString: #,0.00
+		lineageTag: 37c53d9f-9c88-4805-aead-b308ceb727b0
+
+	measure 'Selected Metric' =
+			SWITCH (
+			    SELECTEDVALUE ( MetricSwitch[Metric], "Revenue" ),
+			    "Revenue", [Total Revenue],
+			    "Orders", [Total Orders],
+			    "Avg Order Value", [Avg Order Value]
+			)
+		formatString: #,0.00
+		lineageTag: ff9b3f94-8a85-4e0e-b66e-0b7f2ebd7f71
+
+	measure 'Revenue (Monthly)' = IF ( MAX ( 'Date'[Date] ) <= DATE ( 2018, 8, 31 ), [Total Revenue] )
+		formatString: #,0.00
+		lineageTag: d4276d3a-588a-4da5-a651-66d58d3ee83b
+
+	measure 'Orders (Monthly)' = IF ( MAX ( 'Date'[Date] ) <= DATE ( 2018, 8, 31 ), [Total Orders] )
+		formatString: #,0
+		lineageTag: 4f167e8a-d712-4a8e-a3af-8da49b7534e2
+
+	measure 'On-time % (Monthly)' = IF ( MAX ( 'Date'[Date] ) <= DATE ( 2018, 8, 31 ), [On-time Delivery %] )
+		formatString: 0.0%
+		lineageTag: d982e28a-7fca-46ff-ac7f-9c912e82db7b
+
+	column order_id
+		dataType: string
+		lineageTag: 7602e0b3-8c4b-4eef-b0be-d811fd4c6b43
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: c1bb7dac-0899-4a21-bf10-1cd6bdc4271b
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_status
+		dataType: string
+		lineageTag: fc861737-27e5-4b04-969d-b1c23d75142f
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a0e4d4b-8e7a-42a8-8c63-d14e4adf1a7e
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		variation Variation
+			isDefault
+			relationship: abf12380-1d4a-4d2a-8e10-592cc26856e3
+			defaultHierarchy: LocalDateTable_e4741644-a3bc-43e6-88d6-a3bb217180a5.'Date Hierarchy'
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ff155e26-0d3b-4154-96cf-6a477d6163f1
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		variation Variation
+			isDefault
+			relationship: a96da582-42f2-4fd2-8352-739b8c510637
+			defaultHierarchy: LocalDateTable_00948299-3c2c-472f-ba03-22be0b7b9a7b.'Date Hierarchy'
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 088f6195-e63d-4653-8551-932a5c035955
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		variation Variation
+			isDefault
+			relationship: a1e8d0af-01b9-4787-b10e-02a0621c2d17
+			defaultHierarchy: LocalDateTable_0295f1e8-0120-4968-929a-8c5b990a16ad.'Date Hierarchy'
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0fc1a2fd-73ac-4aa3-8675-57d754997ba0
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: 7d135a6d-77ef-4aff-9ff7-8d01e3f806a9
+			defaultHierarchy: LocalDateTable_236f1bf7-2841-42b4-a45c-ba19ad1b75e0.'Date Hierarchy'
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 69101fa4-0d7b-4360-aeab-9c7ae0da1f5f
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: dd4f5ec8-ab82-4710-b7bd-3df79e8bea61
+			defaultHierarchy: LocalDateTable_7ae3bdf5-e9cb-44fc-9f5a-ecc480e57d8a.'Date Hierarchy'
+
+	column PurchaseDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 957f1ffc-465f-4a5c-9388-300104687a9a
+		summarizeBy: none
+		sourceColumn: PurchaseDate
+
+	column 'Delay Bucket' =
+			VAR d = Orders[order_delivered_customer_date] - Orders[order_estimated_delivery_date]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Orders[order_delivered_customer_date] ), "Not delivered",
+			        d <= 0, "On time",
+			        d <= 7, "1-7 days late",
+			        "8+ days late"
+			    )
+		dataType: string
+		lineageTag: 655e3527-6ff8-440c-b025-acd6d08a395b
+		summarizeBy: none
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_orders_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type datetime}}, "en-US"),
+				    AddDate = Table.AddColumn(Typed, "PurchaseDate", each DateTime.Date([order_purchase_timestamp]), type date)
+				in
+				    AddDate
+

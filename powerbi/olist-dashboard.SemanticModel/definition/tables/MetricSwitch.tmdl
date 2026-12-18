@@ -1,0 +1,17 @@
+table MetricSwitch
+	lineageTag: eaea2d66-31ea-4d7e-95cf-ce13c318efa8
+
+	column Metric
+		dataType: string
+		lineageTag: 3b1a4eb0-99e7-427a-9535-77ff3bcea31a
+		summarizeBy: none
+		sourceColumn: Metric
+
+	partition MetricSwitch = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Metric = text], {{"Revenue"}, {"Orders"}, {"Avg Order Value"}})
+				in
+				    Source
+

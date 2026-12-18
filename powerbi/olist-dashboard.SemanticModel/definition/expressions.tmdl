@@ -1,0 +1,5 @@
+expression DataFolder = "E:\BlackCoffer\powerbi-demo\data\raw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 47f8507b-8803-47bf-94ca-7d59a1217e70
+
+	annotation PBI_ResultType = Text
+

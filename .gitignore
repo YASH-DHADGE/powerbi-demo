@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/raw/
+data/clean/
+.env
+kaggle.json
+*.pbix.tmp

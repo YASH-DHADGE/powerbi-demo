@@ -1,0 +1,10 @@
+Total Revenue 13,591,643.70 | Freight 2,251,909.54 (16.6%)
+Total Payments 16,008,872.12 | Orders 99,441 | Items 112,650
+Avg Order Value 136.68 | Avg item price 120.65
+Customers 96,096
+Repeat Customer % 3.12%
+On-time 91.9% | Avg delivery days 12.09 | Review 4.086
+Revenue by year: {2016: 49785.92, 2017: 6155806.98, 2018: 7386050.8} | 2018 vs 2017: +20.0%
+Top 5 categories: {'health_beauty': 1258681, 'watches_gifts': 1205006, 'bed_bath_table': 1036989, 'sports_leisure': 988049, 'computers_accessories': 911954}
+Payment share: {'boleto': 0.179, 'credit_card': 0.783, 'debit_card': 0.014, 'not_defined': 0.0, 'voucher': 0.024}
+Top 3 states by revenue: {'SP': 5202955, 'RJ': 1824093, 'MG': 1585308}

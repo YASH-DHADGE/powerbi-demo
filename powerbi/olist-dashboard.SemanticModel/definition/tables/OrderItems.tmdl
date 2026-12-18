@@ -1,0 +1,50 @@
+table OrderItems
+	lineageTag: d00ce113-a936-48fb-84bf-b225380fbdc6
+
+	column order_id
+		dataType: string
+		lineageTag: f24e6dc1-ef6c-478d-b380-a850d5ebad9f
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: d698d565-ebb3-4494-abc0-e6728851894f
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		lineageTag: a2486f31-512a-475d-906f-efa69e032a2a
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column price
+		dataType: double
+		lineageTag: a7f96dae-d088-4db5-83a2-3d03c8bd3246
+		summarizeBy: sum
+		sourceColumn: price
+
+	column freight_value
+		dataType: double
+		lineageTag: dd574b63-f708-4a9a-8dcf-ab37eebfa164
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+	column order_item_id
+		dataType: int64
+		lineageTag: f253cb3b-60be-42cb-9526-72252e42dbbf
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	partition OrderItems = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\olist_order_items_dataset.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "order_item_id", "product_id", "seller_id", "price", "freight_value"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"order_item_id", Int64.Type}, {"price", type number}, {"freight_value", type number}}, "en-US")
+				in
+				    Typed
+
